@@ -4,6 +4,7 @@
 This file is the one instruction file for every coding agent. Codex reads it directly; `CLAUDE.md` only imports it (`@AGENTS.md`) for Claude Code. Edit this file, never `CLAUDE.md`.
 
 ## Project
+- Every release has an installer and a portable ZIP, each with a `.sha256` file.
 - Windows desktop app (PySide6) to discover and control Tapo P110 plugs over the LAN. Code in `src/` (`core/` logic, `web/` window and bridge, `app_api.py` methods for the pages, `tray.py`, `main.py` entry); pages in `frontend/` (Vue, from ConsoleTemplate); build files in `packaging/`.
 - `src/ui/` is the old Qt widget window. Nothing starts it; it waits for deletion with `tests/test_ui*.py` and `tests/render_*.py`. Do not extend it.
 - `src/web/` and the frontend's `ui/`, `shell/`, `lib/`, `charts/` hold nothing about Tapo: other apps copy them.

@@ -1,4 +1,4 @@
-# Build the pages with pnpm, dist\TapoControl\ with PyInstaller, then dist\TapoControl-Setup.exe with Inno Setup if installed.
+# Build the pages with pnpm, dist\TapoControl\ with PyInstaller, dist\TapoControl-Portable.zip, then dist\TapoControl-Setup.exe with Inno Setup if installed.
 # Usage: build.ps1 [-SkipTests]
 param([switch]$SkipTests)
 
@@ -35,6 +35,8 @@ Start-Sleep -Seconds 1
 if ($LASTEXITCODE) { throw "icon build failed" }
 & $Py -m PyInstaller packaging/build.spec --noconfirm
 if ($LASTEXITCODE) { throw "PyInstaller failed" }
+& $Py -c "import shutil; print(shutil.make_archive('dist/TapoControl-Portable', 'zip', 'dist', 'TapoControl'))"
+if ($LASTEXITCODE) { throw "making the portable ZIP failed" }
 
 $iscc = @(
     (Get-Command iscc -ErrorAction SilentlyContinue).Source,
