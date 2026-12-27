@@ -3,12 +3,12 @@
 Windows app to discover and control Tapo P110 plugs on your LAN (on/off, live power draw). Control is local, no cloud calls. Only `Check for updates` uses the internet, when you press it.
 
 ## Install
-Run `dist\TapoControl-Setup.exe` (build it first, see below). It installs per user, no admin needed, and can start the app with Windows.
+Run `dist\TapoControl-Setup.exe` (build it first, see below). It asks whether to install for you only (no admin needed) or for all users, and for the folder. It can start the app with Windows for your account.
 
 Portable version: unpack `dist\TapoControl-Portable.zip` and run `TapoControl.exe` in it. Nothing is installed. Settings, plugs and the password stay in the places below, not in the folder, so they do not move with it. Turn off `Start with Windows` before you move or delete the folder.
 
 ## Update
-Settings, `Check for updates` asks GitHub for the newest version and can open its download page. Installed: run the new Setup. Portable: quit the app from its tray icon, then replace the folder.
+Settings, `Check for updates` asks GitHub for the newest version and can open its download page. Installed: run the new Setup and choose Update; it can also repair, move the app to another folder, or uninstall. Portable: quit the app from its tray icon, then replace the folder.
 
 ## First run
 The app opens on Devices and never asks for a login by itself. Press `Connect plugs` and enter the email and password of your Tapo app. The email and known plugs go in `%APPDATA%\TapoControl\tapo.db`. The password goes in Windows Credential Manager. Change them under Settings, `Plug login`. When the plugs refuse the login, the app stops asking them and Devices shows why, because a plug locks itself after repeated failed logins.

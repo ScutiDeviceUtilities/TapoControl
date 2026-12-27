@@ -3,7 +3,7 @@ Finds and controls Tapo P110 plugs on your own network: on/off and live power dr
 The installer and the portable version have not yet been tested with real plugs.
 
 ## Install
-Run `TapoControl-Setup.exe`. It installs for your account only and needs no administrator.
+Run `TapoControl-Setup.exe`. Choose to install for you only (no administrator needed) or for all users. When the app is already installed, Setup offers to update, repair, move or uninstall it.
 
 ## Portable
 1. Unpack `TapoControl-Portable.zip` to a place of your own, for example Documents.
