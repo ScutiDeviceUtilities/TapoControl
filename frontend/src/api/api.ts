@@ -64,6 +64,8 @@ export interface EnergyView {
 export interface Settings { autostart: boolean; alertWatts: number; alertMinutes: number; alertOffline: boolean }
 export interface Saved { saved: boolean }
 
+export interface Update { latest: string; newer: boolean }
+
 export interface McpTool { name: string; title: string; on: boolean }
 export interface McpCategory { id: string; title: string; hint: string; on: boolean; tools: McpTool[] }
 export interface Mcp { enabled: boolean; running: boolean; error: string; url: string; categories: McpCategory[] }
@@ -90,6 +92,11 @@ export interface Api {
   exportCsv(range: EnergyRange, ips?: string[]): Promise<Saved>
   getSettings(): Promise<Settings>
   saveSettings(settings: Settings): Promise<void>
+  getVersion(): Promise<string>
+  /** Asks GitHub for the newest release. */
+  checkUpdate(): Promise<Update>
+  /** Opens the download page in the user's browser. */
+  openRelease(): Promise<void>
   getMcp(): Promise<Mcp>
   setMcp(on: boolean): Promise<void>
   setMcpCategory(category: string, on: boolean): Promise<void>
@@ -118,6 +125,9 @@ export function hostApi({ call, on }: Host): Api {
     exportCsv: (range, ips) => call('export_csv', { range, ips }),
     getSettings: () => call('settings'),
     saveSettings: ({ autostart, alertWatts, alertMinutes, alertOffline }) => call('save_settings', { autostart, alertWatts, alertMinutes, alertOffline }),
+    getVersion: () => call('version'),
+    checkUpdate: () => call('check_update'),
+    openRelease: () => call('open_release'),
     getMcp: () => call('mcp'),
     setMcp: (enabled) => call('set_mcp', { on: enabled }),
     setMcpCategory: (category, enabled) => call('set_mcp_category', { category, on: enabled }),

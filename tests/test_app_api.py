@@ -13,6 +13,7 @@ from conftest import DESK
 from agents.api import mcp_methods
 from core.energy_service import EnergyService
 from web.bridge import Bridge
+from web.updates import update_methods
 
 METHODS = Path(__file__).parents[1] / "frontend" / "src" / "api" / "methods.json"
 
@@ -36,7 +37,7 @@ def api(started):
 
 def test_names_and_arguments_equal_the_page_list(api):
     listed = json.loads(METHODS.read_text(encoding="utf-8"))
-    methods = api.methods | mcp_methods(None, None, None)
+    methods = api.methods | update_methods(None, "", "") | mcp_methods(None, None, None)
     assert {name: list(inspect.signature(method).parameters) for name, method in methods.items()} == listed
 
 

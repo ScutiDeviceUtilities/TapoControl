@@ -1,4 +1,4 @@
-Finds and controls Tapo P110 plugs on your own network: on/off and live power draw. No cloud calls.
+Finds and controls Tapo P110 plugs on your own network: on/off and live power draw. No cloud calls; only `Check for updates` uses the internet, when you press it.
 
 The installer and the portable version have not yet been tested with real plugs.
 

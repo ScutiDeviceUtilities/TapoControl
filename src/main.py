@@ -8,7 +8,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from PySide6.QtCore import QLockFile
-from PySide6.QtNetwork import QLocalServer, QLocalSocket
+from PySide6.QtNetwork import QLocalServer, QLocalSocket, QNetworkAccessManager
 from PySide6.QtWidgets import QApplication
 
 from agent_tools import INSTRUCTIONS, build_tools
@@ -25,6 +25,7 @@ from icon import power_icon
 from tray import Tray
 from web.bridge import Bridge, Feed
 from web.scheme import register_scheme
+from web.updates import app_version, update_methods
 from web.window import WebWindow
 
 FROZEN = getattr(sys, "frozen", False)
@@ -74,9 +75,12 @@ def serve_instance(window: WebWindow, name: str = INSTANCE_NAME) -> QLocalServer
     return server if server.listen(name) else None  # None: the name is taken
 
 
+def app_folder() -> Path:
+    return Path(sys._MEIPASS) if FROZEN else Path(__file__).resolve().parents[1]
+
+
 def pages_folder() -> Path:
-    base = Path(sys._MEIPASS) if FROZEN else Path(__file__).resolve().parents[1]
-    return base / "frontend" / "dist"
+    return app_folder() / "frontend" / "dist"
 
 
 def browser_folder() -> Path:
@@ -126,7 +130,8 @@ def main() -> None:
     )
     key = Key(store.mcp_key, store.save_mcp_key)
     mcp = McpServer("tapocontrol", INSTRUCTIONS, box, key.read, runner, MCP_PORT)
-    bridge = Bridge(methods | mcp_methods(mcp, box, key))
+    updates = update_methods(QNetworkAccessManager(app), "TapoControl", app_version(app_folder() / "pyproject.toml"))
+    bridge = Bridge(methods | updates | mcp_methods(mcp, box, key))
     window = WebWindow(
         bridge, pages_folder(), browser_folder(), lambda: store.setting("theme", "system"),
         first_script=old_theme_script(store.setting("theme", "system")),

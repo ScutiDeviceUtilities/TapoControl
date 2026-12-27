@@ -22,6 +22,14 @@ class ApiError(Exception):
         self.code = code
 
 
+class Later:
+    """What a method returns when its answer comes after the call. `start` gets the function to call once with
+    {"ok": value} or {"error": {"code": ..., "message": ...}}; it must not block."""
+
+    def __init__(self, start: Callable[[Callable[[dict], None]], None]) -> None:
+        self.start = start
+
+
 def fits(value: Any, kind: Any) -> bool:
     """Whether a JSON value matches the annotation of a method argument."""
     if isinstance(kind, UnionType):
@@ -63,14 +71,22 @@ class Bridge(QObject):
 
     @Slot(int, str, str)
     def call(self, call_id: int, method: str, args: str) -> None:
-        self.reply.emit(call_id, json.dumps(self._answer(method, args)))
+        def done(answer: dict) -> None:
+            self.reply.emit(call_id, json.dumps(answer))
 
-    def _answer(self, name: str, args: str) -> dict:
+        answer = self._answer(method, args)
+        if isinstance(answer, Later):
+            answer.start(done)
+        else:
+            done(answer)
+
+    def _answer(self, name: str, args: str) -> dict | Later:
         try:
             method = self.methods.get(name)
             if method is None:
                 raise ApiError("bad_request", "The app does not know this request.")
-            return {"ok": method(**checked(method, args))}
+            value = method(**checked(method, args))
+            return value if isinstance(value, Later) else {"ok": value}
         except ApiError as error:
             return {"error": {"code": error.code, "message": str(error)}}
         except Exception:

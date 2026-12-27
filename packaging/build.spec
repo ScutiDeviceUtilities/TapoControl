@@ -15,7 +15,7 @@ if not os.path.isfile(os.path.join(pages, "index.html")):
 a = Analysis(
     ["../run.py"],
     pathex=[os.path.join(SPECPATH, "..", "src")],  # relative pathex resolves from the cwd, not the spec
-    datas=[(pages, "frontend/dist")] + copy_metadata("mcp"),
+    datas=[(pages, "frontend/dist"), ("../pyproject.toml", ".")] + copy_metadata("mcp"),
     hiddenimports=hidden,
     noarchive=False,
 )

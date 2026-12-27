@@ -5,6 +5,7 @@ import type { Settings } from '../api/api'
 import { change, useData } from '../lib/data'
 import { errorText } from '../lib/format'
 import ConnectPlugsDialog from '../plugs/ConnectPlugsDialog.vue'
+import UpdateField from '../shell/UpdateField.vue'
 import { focusError } from '../ui/focus-error'
 import RetryButton from '../ui/RetryButton.vue'
 import SelectMenu from '../ui/SelectMenu.vue'
@@ -60,6 +61,7 @@ async function save() {
               <SelectMenu :value="theme" label="Theme" :options="THEMES" @update:value="theme = $event as Theme" />
               <p class="hint">Changes at once. System follows Windows.</p>
             </div>
+            <UpdateField />
           </section>
           <section class="panel">
             <div class="head">
