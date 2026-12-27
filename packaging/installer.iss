@@ -1,7 +1,7 @@
 ; Inno Setup script. Compile after PyInstaller: ISCC packaging/installer.iss  ->  dist\TapoControl-Setup.exe
 [Setup]
 AppName=TapoControl
-AppVersion=0.4.0
+AppVersion=0.1.0
 DefaultDirName={autopf}\TapoControl
 DefaultGroupName=TapoControl
 PrivilegesRequired=lowest

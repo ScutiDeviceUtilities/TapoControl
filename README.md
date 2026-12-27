@@ -35,4 +35,4 @@ packaging/build.bat
 Builds the pages, the app and the installer. Needs pnpm, and [Inno Setup](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`) for the final `Setup.exe`. Without it the build stops at `dist\TapoControl\`.
 
 ## Size and memory
-Version 0.4.0: installer 172 MB, installed 628 MB. Memory of 0.3.0 without a login: 50 MB in the tray after a start with Windows, 137 MB with the window open, 89 MB one minute after closing it.
+Version 0.1.0: installer 172 MB, installed 628 MB. Memory without a login: 50 MB in the tray after a start with Windows, 137 MB with the window open, 89 MB one minute after closing it.
