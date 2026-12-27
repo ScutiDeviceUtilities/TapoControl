@@ -6,7 +6,6 @@ This file is the one instruction file for every coding agent. Codex reads it dir
 ## Project
 - Every release has an installer and a portable ZIP, each with a `.sha256` file.
 - Windows desktop app (PySide6) to discover and control Tapo P110 plugs over the LAN. Code in `src/` (`core/` logic, `web/` window and bridge, `app_api.py` methods for the pages, `tray.py`, `main.py` entry); pages in `frontend/` (Vue, from ConsoleTemplate); build files in `packaging/`.
-- `src/ui/` is the old Qt widget window. Nothing starts it; it waits for deletion with `tests/test_ui*.py` and `tests/render_*.py`. Do not extend it.
 - `src/web/` and the frontend's `ui/`, `shell/`, `lib/`, `charts/` hold nothing about Tapo: other apps copy them.
 - A bridge method exists in `app_api.py`, `frontend/src/api/methods.json`, `api.ts` and `demo.ts`. Its arguments are checked against its type hints. It never returns or logs a password.
 - `src/agents/` is the MCP server for AI agents (`server.py`), its switches (`tools.py`) and the page's methods (`api.py`). It holds nothing about Tapo. `agent_tools.py` lists what an agent may do here; tools call the checked methods of `app_api.py`.
