@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+      # uv.lock pins every dependency, so the released app is built from known versions.
+      - run: uv sync --frozen
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - run: pnpm install --frozen-lockfile
+        working-directory: frontend
+      - run: pnpm build
+        working-directory: frontend
+      # The same steps as packaging/build.ps1.
+      - run: uv run --no-sync python -m pytest
+      - run: uv run --no-sync python packaging/make_icon.py
+      - run: uv run --no-sync python -m PyInstaller packaging/build.spec --noconfirm
+      - run: uv run --no-sync python -c "import shutil; shutil.make_archive('dist/TapoControl-Portable', 'zip', 'dist', 'TapoControl')"
+      - run: choco install innosetup --yes --no-progress
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging/installer.iss'
+      # sha256sum-compatible, so users can verify a download with `sha256sum -c`
+      # or Get-FileHash.
+      - name: Checksum
+        run: |
+          foreach ($name in "TapoControl-Setup.exe", "TapoControl-Portable.zip") {
+            $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLower()
+            Set-Content -Path "dist/$name.sha256" -Value "$hash *$name`n" -NoNewline -Encoding ascii
+          }
+      - run: gh release create "${{ github.ref_name }}" dist/TapoControl-Setup.exe dist/TapoControl-Setup.exe.sha256 dist/TapoControl-Portable.zip dist/TapoControl-Portable.zip.sha256 --title "TapoControl ${{ github.ref_name }}" --notes-file .github/release-notes.md --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
