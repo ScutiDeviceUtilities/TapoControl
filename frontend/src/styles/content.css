@@ -1,0 +1,86 @@
+.page { position: relative; flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-content: start; min-width: 0; padding: var(--page); padding-inline-end: calc(var(--page) - var(--sb)); }
+.page.fill { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+
+.panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-content: start; min-width: 0; padding: var(--gutter); border-radius: var(--radius); background: var(--surface); }
+.head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.head > :first-child { min-width: 0; }
+
+.page-foot { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.page-foot > .field-error { flex: 1; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--gap); }
+.grid.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: var(--radius); background: var(--hover); color: var(--muted); font-size: 12px; white-space: nowrap; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.positive { background: color-mix(in srgb, var(--positive) 10%, transparent); color: var(--positive); }
+.badge.error { background: color-mix(in srgb, var(--error) 10%, transparent); color: var(--error); }
+
+.table-wrap { min-width: 0; border-radius: var(--radius); background: var(--surface); }
+.panel .table-wrap { background: var(--panel); }
+.fill > .table-wrap { min-height: 120px; overflow-y: auto; scrollbar-gutter: stable; }
+.fill > .table-wrap th { position: sticky; top: 0; z-index: 2; background: var(--surface); box-shadow: inset 0 -1px var(--line); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: break-word; }
+th { color: var(--muted); font-size: 12px; font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+tr:has(.row-open) { position: relative; }
+tr:has(.row-open):hover { background: var(--hover); }
+tr:has(.row-open:active) { background: var(--pressed-bg); }
+.row-open:not(.icon-button) { min-height: 0; padding: 0; border: 0; background: none; color: var(--text); font-weight: 600; text-align: start; text-decoration: none; }
+.row-open:not(.icon-button):is(:hover, :active):not(:disabled) { background: none; transform: none; }
+.row-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.row-open:focus-visible { outline: 0; }
+.row-open:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
+.pager { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; }
+
+.status-card { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; min-height: 168px; padding: 16px; background: var(--panel); text-align: start; }
+.status-card > :last-child { margin-block-start: auto; padding-block-start: 12px; border-top: 1px solid var(--line); }
+.state { display: inline-flex; align-items: center; gap: 6px; color: var(--tone, var(--muted)); font-size: 12px; }
+.state::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+.state.positive { color: var(--positive); }
+.state.error { color: var(--error); }
+
+.tile { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 64px; padding: 8px 8px 8px 12px; border-radius: var(--radius); background: var(--panel); transition: background-color .12s, border-color .12s; }
+.tile:hover { background: var(--hover); }
+.tile:has(.row-open:active) { background: var(--pressed-bg); }
+.tile > .tile-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.tile .row-open { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile > .icon-button { position: relative; z-index: 1; }
+.tile > .icon-button .icon { transition: transform .2s cubic-bezier(.2, .8, .3, 1.4); }
+.tile > .icon-button:hover:not(:disabled) .icon { scale: none; transform: rotate(-30deg) scale(1.2); }
+
+.new-tile { display: grid; place-content: center; justify-items: center; gap: 4px; padding: 16px; background: var(--surface); }
+.new-tile:hover:not(:disabled) { background: var(--hover); }
+.new-tile strong { font-size: 15px; }
+.new-tile .plus { display: grid; place-items: center; width: 40px; height: 40px; margin-block-end: 6px; border-radius: 50%; background: var(--primary); color: var(--primary-ink); transition: transform .2s cubic-bezier(.2, .8, .3, 1.4); }
+.new-tile:hover .plus { transform: rotate(90deg); }
+
+.progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: var(--radius); background: var(--line); overflow: hidden; }
+.progress::-webkit-progress-bar { background: transparent; }
+/* On the element, because the engines' own parts only inherit. */
+@property --progress-grow { syntax: "<percentage>"; inherits: true; initial-value: 100%; }
+@property --progress-shine { syntax: "<percentage>"; inherits: true; initial-value: 150%; }
+.progress { --progress-fill: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--accent) 45%, #fff) 50%, transparent 65%) var(--progress-shine) 0 / 200% 100% no-repeat var(--accent); animation: progress-grow .7s ease-out, progress-shine 1.8s linear infinite; }
+.progress::-webkit-progress-value { max-inline-size: var(--progress-grow); border-radius: var(--radius); background: var(--progress-fill); transition: inline-size .3s; }
+.progress::-moz-progress-bar { max-inline-size: var(--progress-grow); border-radius: var(--radius); background: var(--progress-fill); }
+.progress:indeterminate { background: linear-gradient(var(--accent) 0 0) var(--progress-shine) 0 / 35% 100% no-repeat var(--line); animation-duration: .7s, 1.4s; animation-name: none, progress-slide; }
+.progress:indeterminate::-moz-progress-bar { background: none; }
+@keyframes progress-grow { from { --progress-grow: 0%; } }
+@keyframes progress-shine { from { --progress-shine: 150%; } to { --progress-shine: -50%; } }
+@keyframes progress-slide { from { --progress-shine: -55%; } to { --progress-shine: 155%; } }
+
+.skeleton { border-radius: var(--radius); background: var(--surface); animation: skeleton 1.2s ease-in-out infinite; }
+.skeleton-value { display: inline-block; width: 5ch; max-width: 100%; height: .75em; border-radius: var(--radius); background: var(--edge); animation: skeleton 1.2s ease-in-out infinite; }
+.skeleton-value.wide { width: 10ch; }
+/* In a flex row it has no line of text around it. */
+:is(.row, .state) > .skeleton-value { margin-block: calc((1lh - .75em) / 2); }
+@keyframes skeleton { 50% { opacity: .45; } }
+/* A real form as its own skeleton: add `inert` too. */
+.loading-form :is(input, textarea, .dropdown-button) { color: transparent; animation: skeleton 1.2s ease-in-out infinite; }
+.loading-form ::placeholder { color: transparent; }
+

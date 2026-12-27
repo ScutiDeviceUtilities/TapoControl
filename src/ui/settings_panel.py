@@ -3,20 +3,12 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QAbstractSpinBox, QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from core import autostart as real_autostart
-from core.alerts import AlertSettings
+from core.plug_service import alert_settings
 from core.store import Store
 from ui import tokens as t
 from ui.page_layout import SETTINGS_WIDTH, ChoiceBox, IntBox, ControlPage, panel, text_label
 from ui.plug_card import PowerSwitch
 from ui.theme import theme
-
-
-def load_alert_settings(store: Store) -> AlertSettings:
-    return AlertSettings(
-        int(store.setting("alert_watts", "0")),
-        int(store.setting("alert_minutes", "0")),
-        store.setting("alert_offline", "0") == "1",
-    )
 
 
 class SettingsPanel(ControlPage):
@@ -26,7 +18,7 @@ class SettingsPanel(ControlPage):
         super().__init__(parent, max_width=SETTINGS_WIDTH)
         self._store = store
         self._autostart = autostart
-        current = load_alert_settings(store)
+        current = alert_settings(store)
 
         self.start_with_windows = PowerSwitch(large=True)
         self.start_with_windows.setAccessibleName("Start with Windows, minimized to the tray")
@@ -131,6 +123,3 @@ class SettingsPanel(ControlPage):
         self._store.set_setting("alert_minutes", str(self.minutes.value()))
         self._store.set_setting("alert_offline", "1" if self.offline.isChecked() else "0")
         self.changed.emit()
-
-    def alert_settings(self) -> AlertSettings:
-        return AlertSettings(self.watts.value(), self.minutes.value(), self.offline.isChecked())

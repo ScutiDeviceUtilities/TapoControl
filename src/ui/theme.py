@@ -1,10 +1,12 @@
 """Shared system-following colors, widget styling and application icon."""
 from dataclasses import dataclass
 
-from PySide6.QtCore import QEvent, QObject, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QGuiApplication, QIcon, QPainter, QPalette, QPen, QPixmap
+from PySide6.QtCore import QEvent, QObject, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QPalette
 from PySide6.QtWidgets import QAbstractButton, QApplication, QMenu, QWidget
 
+from core.messages import action_error, energy_error  # noqa: F401  (the old widgets import them from here)
+from icon import power_icon
 from ui import tokens as t
 
 
@@ -48,48 +50,6 @@ def series_color(slot: int) -> str:
     """The plug line color for a slot on the current theme."""
     series = theme().colors.series
     return series[slot % len(series)]
-
-
-def energy_error(error: BaseException) -> str:
-    """Keep transport details out of the main message; callers expose a tooltip."""
-    if isinstance(error, TimeoutError):
-        return "The plug timed out. Check its connection and reopen Energy to retry."
-    if isinstance(error, ConnectionError):
-        return "The plug is unreachable. Check its connection and reopen Energy to retry."
-    detail = str(error).strip().splitlines()[0][:160] if str(error).strip() else type(error).__name__
-    return f"Energy data is unavailable ({detail}). Reopen Energy to try again."
-
-
-def action_error(error: BaseException) -> str:
-    """A plain sentence for a failed action, with what to do next; callers keep the raw text for a tooltip."""
-    if isinstance(error, TimeoutError):
-        return "A plug did not answer in time. Check that it is on and connected, then try again."
-    if isinstance(error, ConnectionError):
-        return "A plug could not be reached. Check its connection, then try again."
-    detail = str(error).strip().splitlines()[0][:160] if str(error).strip() else type(error).__name__
-    return f"Something went wrong ({detail}). Try again."
-
-
-def power_icon(color: str) -> QIcon:
-    """Paint at several sizes so window and tray icons remain sharp."""
-    icon = QIcon()
-    for size in (16, 24, 32, 48, 64, 128, 256):
-        pixmap = QPixmap(size, size)
-        pixmap.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(pixmap)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.scale(size / 32, size / 32)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(color))
-        painter.drawRoundedRect(QRectF(1, 1, 30, 30), 8, 8)
-        foreground = "#ffffff" if QColor(color).lightness() < 128 else "#132137"
-        painter.setPen(QPen(QColor(foreground), 2.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawArc(QRectF(8, 8, 16, 17), 135 * 16, 270 * 16)
-        painter.drawLine(16, 7, 16, 16)
-        painter.end()
-        icon.addPixmap(pixmap)
-    return icon
 
 
 class Theme(QObject):

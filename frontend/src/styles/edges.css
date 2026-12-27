@@ -1,0 +1,19 @@
+/* One left edge: a panel's title, text, fields, lists and tables all start at --gutter. No box inside a panel moves its text further in. */
+.panel > :is(.table-wrap, .list-group) { margin-inline: calc(-1 * var(--gutter)); border-radius: 0; background: none; }
+.panel > :is(.table-wrap, .list-group):last-child { margin-block-end: calc(-1 * var(--gutter)); border-block-end: 0; }
+.panel > .table-wrap th { background: var(--surface); }
+.panel > .list-group > li:not(:has(> :is(a, button))), .panel > .list-group > li > :is(a, button) { padding-inline: var(--gutter); }
+.data-table :is(th, td):first-child { padding-inline-start: var(--gutter); }
+.chart-table :is(th, td):first-child { padding-inline-start: 0; }
+
+/* The picture of the last icon button ends at the right edge; its press area reaches past it. */
+:is(.panel > .head, .panel > .head > .row, .chart-panel > header, .key-card > header, .service-card > header) > .icon-button:last-child { margin-inline-end: var(--icon-edge); }
+
+@media (max-width: 767px) {
+  .page { padding-block-start: 8px; }
+  .page.split, .chat, .page.fill > .table-wrap { --gutter: var(--page); }
+  .panel > .switch { min-height: 56px; padding: 8px 0; border: 0; border-radius: 0; background: none; }
+  .panel > .switch + .switch { margin-block-start: calc(-1 * var(--gap)); border-block-start: 1px solid var(--line); }
+  .page-foot { margin-inline: calc(-1 * var(--page)) calc(var(--sb) - var(--page)); padding-inline: var(--page); }
+  .facts { row-gap: 10px; }
+}

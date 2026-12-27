@@ -7,9 +7,15 @@ from PyInstaller.utils.hooks import collect_submodules
 # kasa and keyring load device/backend modules dynamically, so list them explicitly.
 hidden = collect_submodules("kasa") + collect_submodules("tapo") + collect_submodules("keyring.backends") + collect_submodules("win32ctypes")
 
+# build.ps1 makes the pages first; without them the window stays empty.
+pages = os.path.join(SPECPATH, "..", "frontend", "dist")
+if not os.path.isfile(os.path.join(pages, "index.html")):
+    raise SystemExit("frontend/dist is missing. Run: pnpm build (in frontend)")
+
 a = Analysis(
     ["../run.py"],
     pathex=[os.path.join(SPECPATH, "..", "src")],  # relative pathex resolves from the cwd, not the spec
+    datas=[(pages, "frontend/dist")],
     hiddenimports=hidden,
     noarchive=False,
 )

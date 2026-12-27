@@ -1,0 +1,18 @@
+{
+  "state": [],
+  "sign_in": ["email", "password"],
+  "scan": [],
+  "set_power": ["ip", "on"],
+  "set_all_power": ["on"],
+  "set_timer": ["ip", "minutes", "on"],
+  "clear_timer": ["ip"],
+  "rename": ["ip", "name"],
+  "power": ["hours"],
+  "load_energy": [],
+  "energy": ["range", "ips"],
+  "set_price": ["price"],
+  "copy_csv": ["range", "ips"],
+  "export_csv": ["range", "ips"],
+  "settings": [],
+  "save_settings": ["autostart", "alertWatts", "alertMinutes", "alertOffline"]
+}

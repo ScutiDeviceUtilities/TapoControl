@@ -60,7 +60,7 @@ class Store:
         password = keyring.get_password(SERVICE, email) if email else None
         return (email, password) if password else None
 
-    def save_devices(self, devices: list[DeviceInfo]) -> None:
+    def save_devices(self, devices: list[DeviceInfo], *, keep_missing: bool = False) -> None:
         old_ips = {r[0]: r[1] for r in self._db.execute("SELECT device_id, ip FROM devices WHERE device_id != ''")}
         with self._db:
             for d in devices:
@@ -69,7 +69,13 @@ class Store:
                     for table in ("nicknames", "daily_energy", "power_samples", "power_profile"):
                         old_ip = old_ips[d.device_id]
                         self._db.execute(f"UPDATE OR REPLACE {table} SET ip = ? WHERE ip = ?", (d.ip, old_ip))
-            self._db.execute("DELETE FROM devices")
+            if keep_missing:
+                self._db.executemany(
+                    "DELETE FROM devices WHERE ip = ? OR (device_id != '' AND device_id = ?)",
+                    [(d.ip, d.device_id) for d in devices],
+                )
+            else:
+                self._db.execute("DELETE FROM devices")
             self._db.executemany(
                 "INSERT INTO devices (ip, alias, model, device_id) VALUES (?, ?, ?, ?)",
                 [(d.ip, d.alias, d.model, d.device_id) for d in devices],

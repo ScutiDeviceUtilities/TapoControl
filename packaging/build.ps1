@@ -1,4 +1,4 @@
-# Build dist\TapoControl\ with PyInstaller, then dist\TapoControl-Setup.exe with Inno Setup if installed.
+# Build the pages with pnpm, dist\TapoControl\ with PyInstaller, then dist\TapoControl-Setup.exe with Inno Setup if installed.
 # Usage: build.ps1 [-SkipTests]
 param([switch]$SkipTests)
 
@@ -16,6 +16,18 @@ elseif (Test-Path $Py) { Write-Host "uv not found; using the existing .venv as i
 else { throw "uv not found and no .venv. Install uv: winget install astral-sh.uv, then run: uv sync" }
 if ($LASTEXITCODE) { throw "uv sync failed" }
 if (-not $SkipTests) { & $Py -m pytest -q; if ($LASTEXITCODE) { throw "tests failed" } }
+# The first pnpm that runs: a shim left by an old install can stand before a working one.
+$pnpm = Get-Command pnpm -All -CommandType Application -ErrorAction SilentlyContinue |
+    Where-Object { $_.Extension -in ".exe", ".cmd" } |
+    Where-Object { try { & $_.Source --version *> $null; $LASTEXITCODE -eq 0 } catch { $false } } | Select-Object -First 1
+if (-not $pnpm) { throw "No working pnpm found; it builds the pages. Install it: winget install pnpm.pnpm" }
+Push-Location frontend
+try {
+    & $pnpm.Source install --frozen-lockfile
+    if ($LASTEXITCODE) { throw "pnpm install failed" }
+    & $pnpm.Source build
+    if ($LASTEXITCODE) { throw "building the pages failed" }
+} finally { Pop-Location }
 # A running copy locks its files in dist and breaks the clean step.
 Get-Process TapoControl -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 1

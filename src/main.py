@@ -1,16 +1,30 @@
+import json
+import logging
+import os
 import sys
 import tempfile
 import time
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from PySide6.QtCore import QLockFile
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication
 
+from app_api import build_methods
+from core import autostart
 from core.async_runner import AsyncRunner
+from core.energy_service import EnergyService
+from core.plug_service import PlugService
 from core.store import Store, default_db_path
-from ui.main_window import MainWindow
+from icon import power_icon
+from tray import Tray
+from web.bridge import Bridge, Feed
+from web.scheme import register_scheme
+from web.window import WebWindow
 
+FROZEN = getattr(sys, "frozen", False)
+DEV_URL = "http://localhost:26511"
 INSTANCE_NAME = "TapoControl-single-instance"
 SHOW = b"show"
 WAIT_MS = 500
@@ -36,7 +50,7 @@ def notify_running_instance(name: str = INSTANCE_NAME, show: bool = True) -> boo
     return True
 
 
-def serve_instance(window: MainWindow, name: str = INSTANCE_NAME) -> QLocalServer | None:
+def serve_instance(window: WebWindow, name: str = INSTANCE_NAME) -> QLocalServer | None:
     """Listen for later launches, and open the window when one asks."""
     server = QLocalServer(window)
 
@@ -55,8 +69,38 @@ def serve_instance(window: MainWindow, name: str = INSTANCE_NAME) -> QLocalServe
     return server if server.listen(name) else None  # None: the name is taken
 
 
+def pages_folder() -> Path:
+    base = Path(sys._MEIPASS) if FROZEN else Path(__file__).resolve().parents[1]
+    return base / "frontend" / "dist"
+
+
+def browser_folder() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA", Path.home())) / "TapoControl" / "browser"
+
+
+def old_theme_script(theme: str) -> str:
+    """Hands the theme chosen before version 0.3 to the page, once."""
+    return f"""if (!localStorage.getItem("tapo.theme-moved")) {{
+        localStorage.setItem("tapo.theme-moved", "1");
+        const theme = {json.dumps(theme)};
+        if (theme === "light" || theme === "dark") localStorage.setItem("tapo.theme", theme);
+    }}"""
+
+
+def start_log(folder: Path) -> None:
+    handler = RotatingFileHandler(folder / "app.log", maxBytes=500_000, backupCount=1, encoding="utf-8", delay=True)
+    logging.basicConfig(
+        level=logging.WARNING, handlers=[handler], format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+
 def main() -> None:
+    if FROZEN:
+        os.environ.pop("QTWEBENGINE_REMOTE_DEBUGGING", None)
+    register_scheme()
     app = QApplication(sys.argv)
+    app.setApplicationName("TapoControl")
+    app.setWindowIcon(power_icon())
     app.setQuitOnLastWindowClosed(False)  # window hides to tray
     minimized = "--minimized" in sys.argv  # autostart keeps the window in the tray
     lock = acquire_instance_lock()
@@ -67,12 +111,34 @@ def main() -> None:
             time.sleep(0.2)
         sys.exit(0)
     store = Store(default_db_path())
-    window = MainWindow(store, AsyncRunner())
+    start_log(default_db_path().parent)
+    runner = AsyncRunner()
+    plugs = PlugService(store, runner)
+    energy = EnergyService(plugs, store, runner)
+    bridge = Bridge(build_methods(plugs, energy, store, autostart, lambda: window))
+    window = WebWindow(
+        bridge, pages_folder(), browser_folder(), lambda: store.setting("theme", "system"),
+        first_script=old_theme_script(store.setting("theme", "system")),
+        dev_url=DEV_URL if "--dev" in sys.argv and not FROZEN else "",
+    )
+    window.setWindowTitle("TapoControl")
+    window.theme_seen.connect(lambda theme: store.set_setting("theme", theme))
+    state_feed = Feed(bridge, "state", plugs.state, window)
+    energy_feed = Feed(bridge, "energy", lambda: None, window)
+    plugs.changed.connect(state_feed.poke)
+    energy.changed.connect(energy_feed.poke)
+    for follow in (state_feed.set_active, energy_feed.set_active, plugs.watch):
+        window.visible_changed.connect(follow)
+    plugs.watch(False)
+    tray = Tray(window, plugs)
+    tray.show()
     serve_instance(window)
     if not minimized:
         window.show()
-    window.start()
+    plugs.start()
     code = app.exec()
+    tray.hide()
+    window.drop_page()
     store.close()
     lock.unlock()
     sys.exit(code)

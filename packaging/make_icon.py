@@ -13,14 +13,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from PySide6.QtCore import QBuffer, QIODevice  # noqa: E402
 from PySide6.QtGui import QGuiApplication  # noqa: E402
 
-from ui.theme import LIGHT, power_icon  # noqa: E402
+from icon import power_icon  # noqa: E402
 
 SIZES = (16, 24, 32, 48, 64, 128, 256)
 
 
 def build_ico() -> bytes:
     """An ICO holding one PNG per size (Windows Vista and later read PNG entries, up to 256 px)."""
-    icon = power_icon(LIGHT.accent)
+    icon = power_icon()
     images = []
     for size in SIZES:
         data = QBuffer()

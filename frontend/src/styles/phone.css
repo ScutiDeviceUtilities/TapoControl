@@ -1,0 +1,83 @@
+/* Loaded last. Parts with scoped styles keep their own phone rules. */
+@media (max-width: 767px) {
+  /* No focus outlines on phones. A focused field still changes its background. */
+  :root { --focus: transparent; font-size: 15px; }
+  dialog button[autofocus]:focus { outline: 0; }
+  h2 { font-size: 17px; }
+  h3 { font-size: 16px; }
+  .small, .hint, .field-error, .state, .badge, .field > label, .field > .label, :is(.choices, .choice-cards) > legend { font-size: 13px; }
+
+  .primary:not(.icon-button, .next-button), .secondary:not(.icon-button, .next-button), button.error:not(.icon-button) { padding-inline: 16px; }
+  .field input:not([type=checkbox], [type=radio]), .dropdown-button, .input-group { min-height: 48px; }
+  .input-group > .icon-button::before { inset: -9px -5px -9px -13px; }
+  .code > .copy-corner::before { inset: -9px -1px -9px -17px; }
+  ::file-selector-button { min-height: 40px; }
+  .segmented { width: 100%; }
+  .check { width: auto; min-height: 48px; gap: 12px; }
+  .check input[type=radio] { width: 22px; height: 22px; }
+  .choice-card { min-height: 56px; padding: 12px 16px; }
+  .floating > input:not([type=checkbox]) { height: 56px; }
+  .floating > label { line-height: 56px; }
+  input[type=checkbox]:not(.choice-card > input), .field input[type=checkbox] { width: 48px; height: 28px; }
+  input[type=checkbox]:not(.choice-card > input)::before { width: 20px; height: 20px; }
+  input[type=checkbox]:not(.choice-card > input):checked::before { transform: translateX(20px); }
+  summary { min-height: 52px; }
+  .list-group > li:not(:has(> :is(a, button))), .list-group > li > :is(a, button) { min-height: 52px; padding-inline: var(--gutter); }
+  .pager button { min-width: 104px; justify-content: center; }
+  .head > .row { flex: 1 1 auto; justify-content: space-between; }
+  .head > .row > .primary:only-child { flex: 1; }
+
+  .steps, .crumbs { overflow-x: auto; scrollbar-width: none; }
+  :is(.steps, .crumbs)::-webkit-scrollbar { display: none; }
+  .crumbs li { flex: none; }
+  .steps::after { bottom: 0; }
+  .steps > :is(a, button) { flex: 1 0 auto; padding: 0 14px; }
+  .steps > :focus-visible { outline-offset: -2px; }
+  .page > .steps { margin-inline: calc(-1 * var(--page)) calc(var(--sb) - var(--page)); padding-inline: calc(var(--page) - 14px); }
+
+  .page.split { padding: 0; }
+  .split > .panel { border: 0; border-radius: 0; background: none; }
+  .split-list h4 { background: var(--bg); font-size: 13px; }
+  .split-list li > a { gap: 6px; min-height: 64px; padding-block: 14px; }
+
+  .page:has(> .page-foot) { display: flex; flex-direction: column; }
+  .page-foot { position: sticky; bottom: 0; z-index: 1; margin-block: auto calc(-1 * var(--page)); padding-block: 8px 12px; background: var(--bg); }
+  .page-foot > .field-error { flex: 1 0 100%; min-height: 0; }
+  .page-foot > :is(.primary, .secondary, button.error) { flex: 1; justify-content: center; min-height: 48px; }
+
+  dialog:not([data-side=left], [data-side=right]) { --from: translateY(100%); inset: auto 0 var(--keyboard, 0px); width: 100vw; max-height: calc(var(--view-height) - 56px); margin: 0; padding-block: 20px calc(16px + env(safe-area-inset-bottom)); border-radius: var(--radius) var(--radius) 0 0; }
+  dialog[data-size] { height: min(var(--dialog-height), var(--view-height) - 56px); }
+  dialog:not([data-side=left], [data-side=right])[open] { animation: drawer-on 280ms cubic-bezier(.2, .8, .2, 1) backwards; }
+  dialog:not([data-side=left], [data-side=right])[open][data-closing] { animation: drawer-off 200ms ease-in both; }
+  .dialog-actions button:not(.icon-button) { flex: 1; min-height: 48px; }
+  dialog:not([data-size], [data-side]):has(.dialog-actions) { padding-block-end: 0; }
+  dialog:not([data-size], [data-side]) .dialog-actions { position: sticky; bottom: 0; z-index: 1; margin-block-start: 8px; padding-block: 8px calc(16px + env(safe-area-inset-bottom)); background: var(--float); }
+
+  /* The bar on top shows that a pull closes the sheet (ui/sheet-drag.ts), so a finger there must not scroll. */
+  .sheet-grab { position: sticky; top: -20px; z-index: 2; display: grid; place-items: center; flex: none; height: 20px; margin-block-start: -20px; background: var(--float); }
+  .sheet-grab::before { content: ""; width: 36px; height: 4px; border-radius: 999px; background: var(--edge); }
+  .menu-body > .sheet-grab { top: -12px; margin-block-start: -12px; }
+  dialog:is([data-side=left], [data-side=right]) > .sheet-grab { display: none; }
+  .sheet-grab, .menu-title, dialog > h2, dialog > form > h2, dialog > div:not(.dialog-body):has(> h2, > div > h2) { touch-action: none; }
+
+  /* Menus are sheets too. The menu itself is the shade around the sheet, so a press beside it reaches nothing below. */
+  .menu { inset: 0; width: 100vw; max-width: none; height: 100%; max-height: none; padding: 0 0 var(--keyboard, 0px); border: 0; border-radius: 0; background: var(--scrim); align-content: end; animation-duration: 200ms; }
+  .menu:popover-open { animation: menu-in 200ms ease-out backwards; }
+  .menu > .menu-body { --from: translateY(100%); max-height: calc(var(--view-height) - 56px); padding: 12px 8px calc(12px + env(safe-area-inset-bottom)); border-radius: var(--radius) var(--radius) 0 0; background: var(--float); mask-image: none; animation: drawer-off 200ms ease-in both; }
+  .menu:popover-open > .menu-body { animation: drawer-on 280ms cubic-bezier(.2, .8, .2, 1) backwards; }
+  .menu-title { padding: 4px 12px 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .menu button, .menu:popover-open button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border: 0; font-size: 16px; animation: none; }
+  .menu button .icon { width: 20px; height: 20px; margin: 0; }
+  .menu button:active:not(:disabled) { background: var(--pressed-bg); }
+  .menu button[aria-pressed=true]::after { content: ""; width: 7px; height: 13px; margin-inline: auto 6px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+  .menu hr { height: 1px; margin: 8px 12px; background: var(--line); }
+
+  .toasts { inset: calc(56px + env(safe-area-inset-top)) var(--page) auto; width: auto; }
+
+  .chart-panel > header > .icon { display: none; }
+  .chart-title { flex: 1; }
+  .donut li { padding-block: 8px; font-size: 13px; }
+  .donut-ring { width: 116px; }
+  .donut-ring p { font-size: 12px; }
+  .heat-name { flex-basis: 40px; }
+}
