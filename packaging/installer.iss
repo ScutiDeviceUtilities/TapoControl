@@ -3,7 +3,7 @@
 ; Never change AppId: Setup finds an installed copy by it.
 AppId=TapoControl
 AppName=TapoControl
-AppVersion=0.1.2
+AppVersion=0.1.3
 ; Setup itself runs in 32-bit mode like every earlier version, so {autopf} would be the x86 folder for all users.
 DefaultDirName={code:DefaultFolder}
 DefaultGroupName=TapoControl
