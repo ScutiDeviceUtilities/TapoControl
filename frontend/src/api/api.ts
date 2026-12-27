@@ -64,7 +64,12 @@ export interface EnergyView {
 export interface Settings { autostart: boolean; alertWatts: number; alertMinutes: number; alertOffline: boolean }
 export interface Saved { saved: boolean }
 
-export interface Events { state: AppState; energy: null }
+export interface McpTool { name: string; title: string; on: boolean }
+export interface McpCategory { id: string; title: string; hint: string; on: boolean; tools: McpTool[] }
+export interface Mcp { enabled: boolean; running: boolean; error: string; url: string; categories: McpCategory[] }
+export type McpClient = 'claude' | 'codex' | 'json'
+
+export interface Events { state: AppState; energy: null; mcp: Mcp }
 
 export interface Api {
   getState(): Promise<AppState>
@@ -85,6 +90,13 @@ export interface Api {
   exportCsv(range: EnergyRange, ips?: string[]): Promise<Saved>
   getSettings(): Promise<Settings>
   saveSettings(settings: Settings): Promise<void>
+  getMcp(): Promise<Mcp>
+  setMcp(on: boolean): Promise<void>
+  setMcpCategory(category: string, on: boolean): Promise<void>
+  setMcpTool(tool: string, on: boolean): Promise<void>
+  /** Puts the text with the key on the clipboard; the page never sees the key. */
+  copyMcp(client: McpClient): Promise<void>
+  newMcpKey(): Promise<void>
   on<N extends keyof Events>(event: N, handler: (data: Events[N]) => void): () => void
 }
 
@@ -106,6 +118,12 @@ export function hostApi({ call, on }: Host): Api {
     exportCsv: (range, ips) => call('export_csv', { range, ips }),
     getSettings: () => call('settings'),
     saveSettings: ({ autostart, alertWatts, alertMinutes, alertOffline }) => call('save_settings', { autostart, alertWatts, alertMinutes, alertOffline }),
+    getMcp: () => call('mcp'),
+    setMcp: (enabled) => call('set_mcp', { on: enabled }),
+    setMcpCategory: (category, enabled) => call('set_mcp_category', { category, on: enabled }),
+    setMcpTool: (tool, enabled) => call('set_mcp_tool', { tool, on: enabled }),
+    copyMcp: (client) => call('copy_mcp', { client }),
+    newMcpKey: () => call('new_mcp_key'),
     on,
   }
 }

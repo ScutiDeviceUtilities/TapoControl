@@ -37,7 +37,7 @@ test("dragging a page moves it, keeps the order and does not open the page", asy
   await devices.trigger("pointerup", at(50 + 66))
   await devices.trigger("click", {button: 0})
   await flushPromises()
-  expect(labels()).toEqual(["Overview", "Energy", "Settings", "Devices"])
+  expect(labels()).toEqual(["Overview", "Energy", "Settings", "Devices", "MCP"])
   expect(router.currentRoute.value.path).toBe("/overview")
   expect(page.findAll(".shell-tabs a").map((link) => link.text())).toEqual(["Overview", "Energy", "Devices", "Settings", "More"])
   page.unmount()
@@ -78,13 +78,15 @@ test("the theme button is the only one below the pages", async () => {
   expect(page.find(".shell-head .icon-button").exists()).toBe(false)
 })
 
-test("on phones the bar has every page and More", async () => {
+test("on phones the bar has four pages and More, and a page from More leads back to it", async () => {
   const {page, router} = await shell()
   const current = () => page.get(".shell-tabs [aria-current=page]").text()
   expect(page.findAll(".shell-tabs a").map((link) => link.text())).toEqual(["Overview", "Energy", "Devices", "Settings", "More"])
   expect([current(), page.get(".shell-page").text(), page.find(".shell-back").exists()]).toEqual(["Overview", "Overview", false])
   await router.push("/settings")
   expect([current(), page.get(".shell-page").text(), page.find(".shell-back").exists()]).toEqual(["Settings", "Settings", false])
+  await router.push("/mcp")
+  expect([current(), page.get(".shell-page").text(), page.get(".shell-back").attributes("href")]).toEqual(["More", "MCP", "/more"])
 })
 
 test("More pressed on the More page returns to the page before it", async () => {

@@ -23,10 +23,12 @@ class PowerHistory:
         self._stored: dict[str, list[tuple[float, float]]] = {}
         self._fetched: dict[str, tuple[int, float]] = {}  # ip -> (hours, monotonic time)
         self._failed: set[str] = set()
+        self.asking: set[str] = set()
         self._profiles: dict[str, tuple[float, dict]] = {}
 
     def ask_again(self) -> None:
         self._fetched.clear()
+        self.asking.clear()
 
     def view(self, hours: int) -> dict:
         self.fetch(hours)
@@ -73,10 +75,12 @@ class PowerHistory:
             if not wanted or (last and last[0] >= wanted and time.monotonic() - last[1] < FETCH_EVERY_S):
                 continue
             self._fetched[ip] = (wanted, time.monotonic())
+            self.asking.add(ip)
             request = self._plugs.controller.power_history(ip, wanted)
             self._plugs.submit(request, lambda r, e, ip=ip: self._on_answer(ip, r, e))
 
     def _on_answer(self, ip: str, points: list[tuple[float, float]] | None, error: BaseException | None) -> None:
+        self.asking.discard(ip)
         if isinstance(error, AuthError):
             return self._plugs.report(error)
         if error or not points:  # the chart keeps this app's readings and the usual day

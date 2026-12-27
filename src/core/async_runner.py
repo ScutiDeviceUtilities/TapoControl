@@ -18,7 +18,7 @@ class AsyncRunner(QObject):
         self._done.connect(self._dispatch)
 
     @Slot(object, object, object)
-    def _dispatch(self, callback: Callable, result: Any, error: BaseException | None) -> None:
+    def _dispatch(self, callback: Any, result: Any, error: Any) -> None:
         callback(result, error)
 
     def submit(self, coro: Coroutine, callback: Callable[[Any, BaseException | None], None]) -> None:

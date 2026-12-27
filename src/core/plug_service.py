@@ -71,6 +71,8 @@ class PlugService(QObject):
         self.energy: dict[str, EnergySummary] = {}
         self.switching: dict[str, Switching] = {}
         self.timers: dict[str, tuple[float, bool]] = {}  # ip -> (deadline, on); only those set in this app
+        self.timing: set[str] = set()  # plugs that have not answered a timer change yet
+        self.timer_failed: dict[str, bool] = {}
         self._colors: dict[str, int] = {}
         self._inflight: set[str] = set()
         self._failures: dict[str, int] = {}
@@ -108,6 +110,7 @@ class PlugService(QObject):
         self.generation += 1
         self._inflight.clear()
         self.switching.clear()
+        self.timing.clear()
         self.energy.clear()
         self._energy_fetched.clear()
         self.history.ask_again()
@@ -251,8 +254,11 @@ class PlugService(QObject):
 
     def _change_timer(self, ip: str, request: Coroutine, timer: tuple[int, bool] | None) -> None:
         self._say("")
+        self.timing.add(ip)
 
         def done(_result, error):
+            self.timing.discard(ip)
+            self.timer_failed[ip] = bool(error)
             if error:
                 return self.report(error)
             if timer:

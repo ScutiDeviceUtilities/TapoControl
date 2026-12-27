@@ -10,6 +10,7 @@ import keyring
 from core.profile import slot_key
 
 SERVICE = "TapoControl"
+MCP_SERVICE = "TapoControl MCP"
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,14 @@ class Store:
         email = row[0] if row else None
         password = keyring.get_password(SERVICE, email) if email else None
         return (email, password) if password else None
+
+    @staticmethod
+    def mcp_key() -> str | None:
+        return keyring.get_password(MCP_SERVICE, "key")
+
+    @staticmethod
+    def save_mcp_key(key: str) -> None:
+        keyring.set_password(MCP_SERVICE, "key", key)
 
     def save_devices(self, devices: list[DeviceInfo], *, keep_missing: bool = False) -> None:
         old_ips = {r[0]: r[1] for r in self._db.execute("SELECT device_id, ip FROM devices WHERE device_id != ''")}

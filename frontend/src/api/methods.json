@@ -14,5 +14,11 @@
   "copy_csv": ["range", "ips"],
   "export_csv": ["range", "ips"],
   "settings": [],
-  "save_settings": ["autostart", "alertWatts", "alertMinutes", "alertOffline"]
+  "save_settings": ["autostart", "alertWatts", "alertMinutes", "alertOffline"],
+  "mcp": [],
+  "set_mcp": ["on"],
+  "set_mcp_category": ["category", "on"],
+  "set_mcp_tool": ["tool", "on"],
+  "copy_mcp": ["client"],
+  "new_mcp_key": []
 }

@@ -16,6 +16,7 @@ import { trackTheme } from './ui/theme'
 const host = await connectHost()
 const api = host ? hostApi(host) : (await import('./api/demo')).demoApi()
 api.on('state', (state) => put(api, 'state', state))
+api.on('mcp', (mcp) => put(api, 'mcp', mcp))
 const router = createAppRouter(api)
 
 trackTheme()

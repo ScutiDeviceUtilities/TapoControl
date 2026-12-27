@@ -2,7 +2,7 @@
 # Build with: pyinstaller packaging/build.spec (from project root)
 import os
 
-from PyInstaller.utils.hooks import collect_submodules
+from PyInstaller.utils.hooks import collect_submodules, copy_metadata
 
 # kasa and keyring load device/backend modules dynamically, so list them explicitly.
 hidden = collect_submodules("kasa") + collect_submodules("tapo") + collect_submodules("keyring.backends") + collect_submodules("win32ctypes")
@@ -15,7 +15,7 @@ if not os.path.isfile(os.path.join(pages, "index.html")):
 a = Analysis(
     ["../run.py"],
     pathex=[os.path.join(SPECPATH, "..", "src")],  # relative pathex resolves from the cwd, not the spec
-    datas=[(pages, "frontend/dist")],
+    datas=[(pages, "frontend/dist")] + copy_metadata("mcp"),
     hiddenimports=hidden,
     noarchive=False,
 )

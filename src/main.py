@@ -11,6 +11,10 @@ from PySide6.QtCore import QLockFile
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication
 
+from agent_tools import INSTRUCTIONS, build_tools
+from agents.api import Key, mcp_methods
+from agents.server import McpServer
+from agents.tools import ToolBox
 from app_api import build_methods
 from core import autostart
 from core.async_runner import AsyncRunner
@@ -25,6 +29,7 @@ from web.window import WebWindow
 
 FROZEN = getattr(sys, "frozen", False)
 DEV_URL = "http://localhost:26511"
+MCP_PORT = 26513
 INSTANCE_NAME = "TapoControl-single-instance"
 SHOW = b"show"
 WAIT_MS = 500
@@ -115,7 +120,13 @@ def main() -> None:
     runner = AsyncRunner()
     plugs = PlugService(store, runner)
     energy = EnergyService(plugs, store, runner)
-    bridge = Bridge(build_methods(plugs, energy, store, autostart, lambda: window))
+    methods = build_methods(plugs, energy, store, autostart, lambda: window)
+    box = ToolBox(
+        build_tools(plugs, energy, methods), lambda: store.setting("mcp"), lambda text: store.set_setting("mcp", text),
+    )
+    key = Key(store.mcp_key, store.save_mcp_key)
+    mcp = McpServer("tapocontrol", INSTRUCTIONS, box, key.read, runner, MCP_PORT)
+    bridge = Bridge(methods | mcp_methods(mcp, box, key))
     window = WebWindow(
         bridge, pages_folder(), browser_folder(), lambda: store.setting("theme", "system"),
         first_script=old_theme_script(store.setting("theme", "system")),
@@ -125,9 +136,11 @@ def main() -> None:
     window.theme_seen.connect(lambda theme: store.set_setting("theme", theme))
     state_feed = Feed(bridge, "state", plugs.state, window)
     energy_feed = Feed(bridge, "energy", lambda: None, window)
+    mcp_feed = Feed(bridge, "mcp", bridge.methods["mcp"], window)
+    mcp.changed.connect(mcp_feed.poke)
     plugs.changed.connect(state_feed.poke)
     energy.changed.connect(energy_feed.poke)
-    for follow in (state_feed.set_active, energy_feed.set_active, plugs.watch):
+    for follow in (state_feed.set_active, energy_feed.set_active, mcp_feed.set_active, plugs.watch):
         window.visible_changed.connect(follow)
     plugs.watch(False)
     tray = Tray(window, plugs)
@@ -136,6 +149,7 @@ def main() -> None:
     if not minimized:
         window.show()
     plugs.start()
+    mcp.follow_switch()
     code = app.exec()
     tray.hide()
     window.drop_page()

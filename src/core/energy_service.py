@@ -54,6 +54,10 @@ class EnergyService(QObject):
         self._older_failed = False
         self._error = ""
 
+    @property
+    def loading(self) -> bool:
+        return self._waiting > 0
+
     def _follow_plugs(self) -> None:
         if self._source is not None and self._source != self._current_source():
             self.load()
@@ -168,7 +172,7 @@ class EnergyService(QObject):
             "lines": lines,
             "note": self._forecast_note(kind) if future else "",
             "error": self._error,
-            "loading": self._waiting > 0,
+            "loading": self.loading,
         }
 
     def csv(self, range_: str, ips: list[str] | None) -> str:

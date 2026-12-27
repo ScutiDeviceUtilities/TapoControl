@@ -1,4 +1,4 @@
-import type { Api, AppState, EnergyRange, EnergyView, Events, Hours, Plug, PowerLine, PowerView, Settings } from './api'
+import type { Api, AppState, EnergyRange, EnergyView, Events, Hours, Mcp, Plug, PowerLine, PowerView, Settings } from './api'
 import { ApiError } from './host'
 
 export type DemoCase = 'plugs' | 'signed-out' | 'empty' | 'offline'
@@ -48,14 +48,28 @@ function keysOf(range: EnergyRange): { kind: EnergyView['kind']; keys: string[];
   return { kind: 'month', keys: Array.from({ length: known + 3 }, (_, n) => month(n - known + 1)), known }
 }
 
+const sampleMcp = (): Mcp => ({
+  enabled: false, running: false, error: '', url: 'http://127.0.0.1:26513/mcp',
+  categories: [
+    { id: 'read', title: 'Read', hint: 'See plugs, use and settings. Changes nothing.', on: true, tools: [{ name: 'list_plugs', title: 'List plugs', on: true }, { name: 'get_energy', title: 'Energy used', on: true }] },
+    { id: 'power', title: 'Switch power', hint: 'Turn plugs on and off.', on: false, tools: [{ name: 'set_plug_power', title: 'Switch one plug', on: true }, { name: 'set_all_plugs_power', title: 'Switch all plugs', on: false }] },
+    { id: 'timers', title: 'Timers', hint: 'Let a plug switch itself later.', on: false, tools: [{ name: 'set_plug_timer', title: 'Set a timer', on: true }, { name: 'clear_plug_timer', title: 'Clear a timer', on: true }] },
+  ],
+})
+
 /** Sample data for `pnpm dev`. `?demo=signed-out`, `empty` or `offline` shows the other states. */
 export function demoApi(delay = 250, sample = (new URLSearchParams(location.search).get('demo') ?? 'plugs') as DemoCase): Api {
-  const handlers = { state: new Set<(data: AppState) => void>(), energy: new Set<(data: null) => void>() }
+  const handlers = { state: new Set<(data: AppState) => void>(), energy: new Set<(data: null) => void>(), mcp: new Set<(data: Mcp) => void>() }
   const signedIn = sample !== 'signed-out'
   let state: AppState = {
     email: signedIn ? 'demo@example.com' : '', signedIn, signingIn: false,
     message: signedIn ? '' : 'Connect your plugs with the email and password of your Tapo app.', scanning: false,
     plugs: sample === 'empty' ? [] : samplePlugs(sample === 'plugs'), watts: 0, monthWh: 25_360, price: 11.5,
+  }
+  let mcp = sampleMcp()
+  function showMcp(next: Partial<Mcp>) {
+    mcp = { ...mcp, ...next }
+    handlers.mcp.forEach((handler) => handler(mcp))
   }
   let settings: Settings = { autostart: true, alertWatts: 0, alertMinutes: 0, alertOffline: false }
   const wait = (ms = delay) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -125,6 +139,12 @@ export function demoApi(delay = 250, sample = (new URLSearchParams(location.sear
     exportCsv: async () => { await wait(); return { saved: true } },
     getSettings: async () => { await wait(); return settings },
     saveSettings: async (next) => { await wait(); settings = next },
+    getMcp: async () => { await wait(); return mcp },
+    setMcp: async (on) => { await wait(); showMcp({ enabled: on, running: on }) },
+    setMcpCategory: async (id, on) => { await wait(); showMcp({ categories: mcp.categories.map((one) => one.id === id ? { ...one, on } : one) }) },
+    setMcpTool: async (name, on) => { await wait(); showMcp({ categories: mcp.categories.map((one) => ({ ...one, tools: one.tools.map((tool) => tool.name === name ? { ...tool, on } : tool) })) }) },
+    copyMcp: async () => { await wait() },
+    newMcpKey: async () => { await wait() },
     on: (event, handler) => {
       const group = handlers[event] as Set<(data: Events[typeof event]) => void>
       group.add(handler)

@@ -9,4 +9,5 @@ export const NAV = [
   { to: '/devices', label: 'Devices', icon: 'plug' },
   { to: '/energy', label: 'Energy', icon: 'analysis' },
   { to: '/settings', label: 'Settings', icon: 'gear' },
+  { to: '/mcp', label: 'MCP', icon: 'blocks' },
 ]

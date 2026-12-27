@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QFileDialog
 import app_api
 from app_api import build_methods
 from conftest import DESK
+from agents.api import mcp_methods
 from core.energy_service import EnergyService
 from web.bridge import Bridge
 
@@ -35,7 +36,8 @@ def api(started):
 
 def test_names_and_arguments_equal_the_page_list(api):
     listed = json.loads(METHODS.read_text(encoding="utf-8"))
-    assert {name: list(inspect.signature(method).parameters) for name, method in api.methods.items()} == listed
+    methods = api.methods | mcp_methods(None, None, None)
+    assert {name: list(inspect.signature(method).parameters) for name, method in methods.items()} == listed
 
 
 @pytest.mark.parametrize("method, args", [

@@ -64,6 +64,7 @@ test('every method is sent with exactly the arguments the app knows', () => {
     getState: [], signIn: ['a', 'b'], scan: [], setPower: ['ip', true], setAllPower: [true], setTimer: ['ip', 1, true], clearTimer: ['ip'],
     rename: ['ip', 'name'], getPower: [1], loadEnergy: [], getEnergy: ['all', []], setPrice: [1], copyCsv: ['all', []], exportCsv: ['all', []],
     getSettings: [], saveSettings: [{ autostart: true, alertWatts: 0, alertMinutes: 0, alertOffline: false }],
+    getMcp: [], setMcp: [true], setMcpCategory: ['read', true], setMcpTool: ['list_plugs', true], copyMcp: ['claude'], newMcpKey: [],
   }
   for (const [name, args] of Object.entries(values)) (api as Record<string, (...args: unknown[]) => Promise<unknown>>)[name]!(...args).catch(() => {})
   expect(Object.fromEntries(calls.map(({ method, args }) => [method, Object.keys(args)]))).toEqual(methods)
